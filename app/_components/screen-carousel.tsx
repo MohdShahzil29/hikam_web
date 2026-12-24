@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { mdiArrowLeft, mdiArrowRight } from "@mdi/js";
 import AndroidPhone from "./android-phone";
+import Icon from "./icon";
 
 // Real app screenshots, in the order of the dictionary's `home.hero.screens` captions
 const SCREENS = [
@@ -27,25 +29,32 @@ const TILT = [0, 14, 20];
 const DROP = [0, 9, 15]; // % of a phone's height
 const AUTOPLAY_MS = 3500;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 export default function ScreenCarousel({ captions, prev, next }: { captions: string[]; prev: string; next: string }) {
   const n = SCREENS.length;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const pointerX = useRef<number | null>(null);
 
   const go = (step: number) => setActive((a) => (a + step + n) % n);
 
-  // Turn the carousel on its own unless the visitor is interacting with it or prefers less motion
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const seen = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.3 });
+    if (root.current) seen.observe(root.current);
+    return () => seen.disconnect();
+  }, []);
+
+  // Turn the carousel on its own while it is in view, unless the visitor is using it or prefers less motion
+  useEffect(() => {
+    if (paused || !onScreen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => setActive((a) => (a + 1) % n), AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [paused, n]);
+  }, [paused, onScreen, n]);
 
   return (
     <div
+      ref={root}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -61,7 +70,7 @@ export default function ScreenCarousel({ captions, prev, next }: { captions: str
       {/* The phones are laid out left to right in both languages */}
       <div
         dir="ltr"
-        className="relative mx-auto h-[440px] touch-pan-y select-none [perspective:1600px] md:h-[570px]"
+        className="relative mx-auto h-[430px] touch-pan-y select-none [perspective:1600px] md:h-[545px]"
         onPointerDown={(e) => (pointerX.current = e.clientX)}
         onPointerUp={(e) => {
           if (pointerX.current === null) return;
@@ -70,12 +79,6 @@ export default function ScreenCarousel({ captions, prev, next }: { captions: str
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
       >
-        {/* Faint orbit lines behind the phones */}
-        <svg viewBox="0 0 1200 400" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-1/4 h-1/2 w-full text-gold/25" aria-hidden>
-          <ellipse cx="600" cy="200" rx="590" ry="120" fill="none" stroke="currentColor" />
-          <ellipse cx="600" cy="200" rx="420" ry="190" fill="none" stroke="currentColor" />
-        </svg>
-
         {SCREENS.map((src, i) => {
           // Shortest way round from the active phone, so the ring wraps both ways
           let offset = i - active;
@@ -92,7 +95,7 @@ export default function ScreenCarousel({ captions, prev, next }: { captions: str
               tabIndex={offset === 0 || !shown ? -1 : 0}
               aria-label={captions[i]}
               aria-hidden={!shown}
-              className={`absolute top-0 left-1/2 w-[190px] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] md:w-[250px] ${
+              className={`absolute top-0 left-1/2 w-[185px] rounded-[2.4rem] transition-[transform,opacity] duration-700 ease-out-soft md:w-[238px] ${
                 !shown ? "pointer-events-none opacity-0" : distance === 2 ? "opacity-0 sm:opacity-100" : "opacity-100"
               } ${offset === 0 ? "cursor-default" : "cursor-pointer"}`}
               style={{
@@ -103,8 +106,7 @@ export default function ScreenCarousel({ captions, prev, next }: { captions: str
               <AndroidPhone
                 src={src}
                 alt={captions[i]}
-                sizes="(min-width: 768px) 250px, 190px"
-                priority={distance <= 1}
+                sizes="(min-width: 768px) 238px, 185px"
                 front={offset === 0}
               />
             </button>
@@ -115,42 +117,38 @@ export default function ScreenCarousel({ captions, prev, next }: { captions: str
           type="button"
           onClick={() => go(-1)}
           aria-label={prev}
-          className="absolute top-1/2 left-2 z-20 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white text-teal shadow-lg shadow-teal/15 transition hover:scale-105 md:left-6 md:size-14 xl:left-[calc(50%-37rem)]"
+          className="glass absolute top-1/2 left-2 z-20 grid size-12 -translate-y-1/2 place-items-center rounded-full text-green-deep [--glass-fill:0.9] transition-transform duration-150 active:scale-95 md:left-6 xl:left-[calc(50%-36rem)]"
         >
-          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M19 12H5m0 0 6-6m-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon path={mdiArrowLeft} className="size-6" />
         </button>
         <button
           type="button"
           onClick={() => go(1)}
           aria-label={next}
-          className="absolute top-1/2 right-2 z-20 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white text-teal shadow-lg shadow-teal/15 transition hover:scale-105 md:right-6 md:size-14 xl:right-[calc(50%-37rem)]"
+          className="glass absolute top-1/2 right-2 z-20 grid size-12 -translate-y-1/2 place-items-center rounded-full text-green-deep [--glass-fill:0.9] transition-transform duration-150 active:scale-95 md:right-6 xl:right-[calc(50%-36rem)]"
         >
-          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M5 12h14m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon path={mdiArrowRight} className="size-6" />
         </button>
       </div>
 
-      <p className="mt-3 text-center font-display text-lg text-text" aria-live="polite">
+      <p className="mt-2 text-center font-display text-xl" aria-live="polite">
         {captions[active]}
       </p>
-      <div dir="ltr" className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold text-text tabular-nums">
-        <span>{pad(active + 1)}</span>
-        <div className="flex items-center gap-1.5">
-          {SCREENS.map((src, i) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={captions[i]}
-              aria-current={i === active}
-              className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-7 bg-gold" : "w-1.5 bg-gold/35 hover:bg-gold/70"}`}
+      <div dir="ltr" className="mt-1 flex justify-center">
+        {SCREENS.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            onClick={() => setActive(i)}
+            aria-label={captions[i]}
+            aria-current={i === active}
+            className="group grid h-6 w-6 place-items-center"
+          >
+            <span
+              className={`h-1.5 w-4 rounded-full transition-[background-color] duration-300 ${i === active ? "bg-green" : "bg-line group-hover:bg-green-light"}`}
             />
-          ))}
-        </div>
-        <span>{pad(n)}</span>
+          </button>
+        ))}
       </div>
     </div>
   );

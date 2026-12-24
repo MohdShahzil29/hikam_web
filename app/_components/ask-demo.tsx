@@ -27,15 +27,15 @@ const BOOKS = {
 
 function SourceCard({ source, lang }: { source: Source; lang: Lang }) {
   const t = dicts[lang].demo;
-  const card = "rise rounded-xl border border-gold/25 bg-white p-3 text-start";
+  const card = "rise rounded-xl border border-line bg-white p-3 text-start";
 
   if (source.type === "quran") {
     const translation = lang === "ur" ? source.urdu || source.english : source.english || source.urdu;
     return (
       <div className={card}>
-        <p dir="rtl" className="font-arabic text-lg leading-loose text-text">{source.arabic}</p>
-        <p dir="auto" className="mt-1 line-clamp-4 text-sm text-text">{translation}</p>
-        <p className="mt-2 text-xs font-semibold text-gold-deep">
+        <p dir="rtl" className="font-arabic text-lg leading-loose text-ink">{source.arabic}</p>
+        <p dir="auto" className="mt-1 line-clamp-4 text-sm text-ink">{translation}</p>
+        <p className="mt-2 text-xs font-semibold text-green-deep">
           {t.quran} · <span dir="ltr">{source.surahName} {source.surah}:{source.ayah}</span>
         </p>
       </div>
@@ -46,8 +46,8 @@ function SourceCard({ source, lang }: { source: Source; lang: Lang }) {
     const text = lang === "ur" ? source.urdu || source.english : source.english || source.urdu;
     return (
       <div className={card}>
-        <p dir="auto" className="line-clamp-5 text-sm text-text">{text}</p>
-        <p className="mt-2 text-xs font-semibold text-gold-deep">
+        <p dir="auto" className="line-clamp-5 text-sm text-ink">{text}</p>
+        <p className="mt-2 text-xs font-semibold text-green-deep">
           {t.hadith} · <span dir="ltr">{source.bookName} #{source.number}</span>
         </p>
       </div>
@@ -59,8 +59,8 @@ function SourceCard({ source, lang }: { source: Source; lang: Lang }) {
   return (
     <div className={`${card} flex items-center justify-between gap-3`}>
       <div>
-        <p className="text-sm font-semibold text-text">{book}</p>
-        <p className="text-xs text-text">
+        <p className="text-sm font-semibold text-ink">{book}</p>
+        <p className="text-xs text-ink">
           {source.label ?? (source.volume ? `${t.jild} ${source.volume}` : "")} · {t.page} {source.page}
         </p>
       </div>
@@ -69,7 +69,7 @@ function SourceCard({ source, lang }: { source: Source; lang: Lang }) {
           href={`${source.url}#page=${source.page}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-full border border-gold/40 px-3 py-1 text-xs font-semibold text-gold-deep hover:border-gold"
+          className="shrink-0 rounded-full border border-line px-3 py-1 text-xs font-semibold text-green-deep hover:border-green"
         >
           {t.open}
         </a>
@@ -130,7 +130,7 @@ export default function AskDemo({ lang }: { lang: Lang }) {
   const hidden = reply ? reply.sources.length - SHOWN : 0;
 
   return (
-    <div className="rounded-2xl border border-gold/25 bg-white p-4 sm:p-5">
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -145,12 +145,12 @@ export default function AskDemo({ lang }: { lang: Lang }) {
           dir="auto"
           maxLength={500}
           aria-label={t.placeholder}
-          className="h-11 min-w-0 flex-1 rounded-full border border-gold/40 bg-white px-4 text-sm text-text outline-none placeholder:text-text/70 focus:border-gold"
+          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-sm text-ink outline-none placeholder:text-teal focus:border-green"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="h-11 shrink-0 rounded-full bg-teal px-5 text-sm font-semibold text-cream transition hover:brightness-110 disabled:opacity-50"
+          className="h-11 shrink-0 rounded-full bg-teal px-5 text-sm font-semibold text-cream transition-colors hover:brightness-110 disabled:opacity-50"
         >
           {t.ask}
         </button>
@@ -163,7 +163,7 @@ export default function AskDemo({ lang }: { lang: Lang }) {
               key={s}
               type="button"
               onClick={() => ask(s)}
-              className="rounded-full border border-gold/40 px-3 py-1 text-xs text-text transition hover:border-gold hover:bg-gold/10"
+              className="rounded-full border border-line px-3 py-1 text-xs text-ink transition-colors hover:bg-mint"
             >
               {s}
             </button>
@@ -178,10 +178,10 @@ export default function AskDemo({ lang }: { lang: Lang }) {
           </p>
 
           {busy && (
-            <div className="rise max-w-[90%] rounded-2xl rounded-es-sm border border-gold/25 p-4 text-sm text-text">
+            <div className="rise max-w-[90%] rounded-2xl rounded-es-sm border border-line p-4 text-sm text-ink">
               <span className="inline-flex gap-1 align-middle" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <span key={i} className="size-1.5 animate-bounce rounded-full bg-gold" style={{ animationDelay: `${i * 0.15}s` }} />
+                  <span key={i} className="size-1.5 animate-bounce rounded-full bg-green" style={{ animationDelay: `${i * 0.15}s` }} />
                 ))}
               </span>{" "}
               {status === "slow" ? t.waking : t.searching}
@@ -189,9 +189,9 @@ export default function AskDemo({ lang }: { lang: Lang }) {
           )}
 
           {status === "error" && (
-            <p className="rise rounded-2xl border border-gold/25 p-4 text-sm text-text">
+            <p className="rise rounded-2xl border border-line p-4 text-sm text-ink">
               {t.error}{" "}
-              <button type="button" onClick={() => ask(question)} className="font-semibold text-gold-deep underline">
+              <button type="button" onClick={() => ask(question)} className="font-semibold text-green-deep underline">
                 {t.ask}
               </button>
             </p>
@@ -199,24 +199,24 @@ export default function AskDemo({ lang }: { lang: Lang }) {
 
           {reply && (
             <div className="space-y-2">
-              <p dir="auto" className="rise whitespace-pre-line text-sm text-text">{reply.text}</p>
+              <p dir="auto" className="rise whitespace-pre-line text-sm text-ink">{reply.text}</p>
               {reply.sources.slice(0, SHOWN).map((s, i) => (
                 <SourceCard key={i} source={s} lang={lang} />
               ))}
               {(hidden > 0 || reply.more) && (
-                <a href="#download" className="block text-sm font-semibold text-gold-deep hover:underline">
+                <a href="#download" className="block text-sm font-semibold text-green-deep hover:underline">
                   {t.more} {lang === "ur" ? "←" : "→"}
                 </a>
               )}
               {reply.suggestions.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-xs text-text">{t.next}</span>
+                  <span className="text-xs text-ink">{t.next}</span>
                   {reply.suggestions.slice(0, 4).map((s) => (
                     <button
                       key={s.query}
                       type="button"
                       onClick={() => ask(s.query)}
-                      className="rounded-full border border-gold/40 px-3 py-1 text-xs text-text transition hover:border-gold hover:bg-gold/10"
+                      className="rounded-full border border-line px-3 py-1 text-xs text-ink transition-colors hover:bg-mint"
                     >
                       {s.label}
                     </button>

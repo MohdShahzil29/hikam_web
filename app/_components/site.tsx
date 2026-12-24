@@ -1,37 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
 import { dicts, localHref, type Lang } from "../_i18n/dict";
+import { mdiCheck, mdiDownload } from "@mdi/js";
 import AndroidPhone from "./android-phone";
+import Icon from "./icon";
+import { FarSkyline, LitWindows, NearSkyline, Stars } from "./skyline";
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.mohdshahzil.Hikam";
 
-// The 8-point star the app uses as its motif
-const STAR =
-  "100,16 124.6,40.6 159.4,40.6 159.4,75.4 184,100 159.4,124.6 159.4,159.4 124.6,159.4 100,184 75.4,159.4 40.6,159.4 40.6,124.6 16,100 40.6,75.4 40.6,40.6 75.4,40.6";
-
-export function Star({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden>
-      <polygon points={STAR} fill="none" stroke="currentColor" strokeWidth="0.8" />
-      <polygon points={STAR} fill="none" stroke="currentColor" strokeWidth="0.8" transform="translate(28 28) scale(0.72)" />
-    </svg>
-  );
-}
-
 // The line in the other language under a heading: Urdu in Amiri on English pages, small English on Urdu pages
-export const altClass = (lang: Lang) => (lang === "en" ? "font-arabic text-xl" : "text-xs font-semibold uppercase");
+export const altClass = (lang: Lang) => (lang === "en" ? "font-arabic text-xl leading-8" : "text-sm font-semibold");
 
-export function DownloadButton({ lang, label, className = "" }: { lang: Lang; label?: string; className?: string }) {
+export function DownloadButton({
+  lang,
+  label,
+  tone = "green",
+  className = "h-11 px-5 text-sm",
+}: {
+  lang: Lang;
+  label?: string;
+  tone?: "green" | "white";
+  className?: string;
+}) {
   return (
     <a
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex h-11 items-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:brightness-110 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-2 rounded-full font-semibold transition-[transform,background-color] duration-150 active:scale-95 ${
+        tone === "white" ? "bg-white text-teal hover:bg-mint" : "bg-green-deep text-white hover:bg-teal"
+      } ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-        <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Icon path={mdiDownload} />
       {label ?? dicts[lang].nav.download}
     </a>
   );
@@ -45,7 +45,7 @@ function StoreButton({ href, label }: { href: string; label: string }) {
       target="_blank"
       rel="noopener noreferrer"
       dir="ltr"
-      className="inline-flex h-16 items-center gap-3.5 rounded-2xl bg-black ps-5 pe-7 text-white shadow-xl shadow-black/30 ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:ring-gold"
+      className="inline-flex h-16 items-center gap-3.5 rounded-2xl bg-black ps-5 pe-7 text-white ring-1 ring-white/20 transition-transform duration-150 active:scale-95"
     >
       <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
         <path fill="#2196F3" d="M3.6 1.8 13.5 12 3.6 22.2c-.4-.3-.6-.8-.6-1.4V3.2c0-.6.2-1.1.6-1.4Z" />
@@ -54,94 +54,112 @@ function StoreButton({ href, label }: { href: string; label: string }) {
         <path fill="#FFC107" d="M20.5 10.5c1.1.6 1.1 2.4 0 3l-3.7 1.8L13.5 12l3.3-3.3 3.7 1.8Z" />
       </svg>
       <span className="text-start leading-tight">
-        <span className="block text-[11px] font-medium tracking-wider uppercase">{label}</span>
+        <span className="block text-xs font-medium">{label}</span>
         <span className="block text-xl font-semibold">Google Play</span>
       </span>
     </a>
   );
 }
 
-// Phone frame around a mock screen. The app's screens read left to right in both languages.
-export function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div
-      dir="ltr"
-      className={`relative mx-auto w-64 rounded-[2.5rem] border-[6px] border-ink bg-ink leading-normal shadow-xl shadow-teal/20 sm:w-72 ${className}`}
-    >
-      <div className="overflow-hidden rounded-[2rem]">{children}</div>
-    </div>
-  );
-}
-
+// A glass bar floating over the page, like the app's tab bar.
 // `path` is the current page without the language prefix, so the switch keeps you on the same page
 export function SiteHeader({ lang, path }: { lang: Lang; path: string }) {
   const t = dicts[lang].nav;
   const other: Lang = lang === "en" ? "ur" : "en";
+  const links = [
+    { href: "/features", label: t.features },
+    { href: "/about", label: t.about },
+  ];
   return (
-    <header className="sticky top-0 z-20 border-b border-cream/10 bg-teal/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href={localHref(lang, "/")}>
-          <Image src="/ilm24x7-logo.jpeg" alt={t.home} width={52} height={52} className="rounded-lg" priority />
+    <header className="fixed inset-x-0 top-3 z-40 px-3">
+      <nav className="glass glass-blur mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full ps-2 pe-2 text-ink">
+        <Link href={localHref(lang, "/")} className="flex items-center gap-2.5 rounded-full">
+          <Image src="/ilm24x7-logo.jpeg" alt={t.home} width={40} height={40} className="rounded-full" />
+          <span className="font-display text-lg max-sm:hidden">Ilm24x7</span>
         </Link>
-        <div className="flex items-center gap-4 sm:gap-6">
-          <Link href={localHref(lang, "/features")} className="hidden text-sm text-cream/85 hover:text-cream sm:block">
-            {t.features}
-          </Link>
-          <Link href={localHref(lang, "/about")} className="hidden text-sm text-cream/85 hover:text-cream sm:block">
-            {t.about}
-          </Link>
+        <div className="flex items-center gap-1 text-sm font-medium">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={localHref(lang, l.href)}
+              aria-current={path === l.href ? "page" : undefined}
+              className={`hidden rounded-full px-3.5 py-1.5 transition-colors hover:bg-mint sm:block ${path === l.href ? "bg-mint text-green-deep" : ""}`}
+            >
+              {l.label}
+            </Link>
+          ))}
           <a
             href={localHref(other, path)}
             hrefLang={other}
             lang={other}
-            className={`rounded-full border border-cream/30 px-3 py-1 text-cream hover:border-gold hover:text-gold ${other === "ur" ? "text-sm" : "text-xs font-semibold"}`}
+            className="me-1 rounded-full px-3.5 py-1.5 transition-colors hover:bg-mint"
           >
             {t.other}
           </a>
-          <DownloadButton lang={lang} className="h-9 px-4" />
+          <DownloadButton lang={lang} className="h-10 px-4 text-sm" />
         </div>
       </nav>
     </header>
   );
 }
 
+// The top of the inner pages: the hero's dawn sky over the same skyline
+export function PageHero({ lang, alt, title, text }: { lang: Lang; alt: string; title: string; text: string }) {
+  return (
+    <section className="relative overflow-clip bg-[linear-gradient(#0f3b47,#1b6156_50%,#277d62)] text-white">
+      <FarSkyline className="text-[#175650]" />
+      <NearSkyline className="text-[#0b2c35]" />
+      <div className="relative mx-auto max-w-3xl px-4 pt-24 pb-28 text-center md:pt-28 md:pb-36">
+        <p className={`rise text-gold ${lang === "en" ? "font-arabic text-2xl" : "font-display text-lg"}`}><bdi>{alt}</bdi></p>
+        <h1 className="rise rise-1 mt-1 font-display text-4xl text-balance sm:text-6xl">{title}</h1>
+        <p className="rise rise-2 mx-auto mt-3 max-w-lg text-pretty">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+// The end of the day: the hero's Isha sky, with the app standing in it
 export function DownloadSection({ lang }: { lang: Lang }) {
   const t = dicts[lang].download;
   return (
-    <section id="download" className="scroll-mt-16 px-4 py-12 md:py-16">
-      <div className="reveal relative mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-teal text-cream md:grid-cols-[1.1fr_1fr]">
-        <Star className="spin-slow pointer-events-none absolute -top-16 -left-16 size-56 text-gold/15" />
+    <section id="download" className="scroll-mt-20 px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="relative mx-auto grid max-w-6xl overflow-clip rounded-[28px] bg-[linear-gradient(#0b1f26,#0f3b47_70%,#1b5a5a)] text-white md:grid-cols-[1.1fr_1fr]">
+        <Stars className="opacity-70" />
+        <FarSkyline className="text-[#154a50]" />
 
-        <div className="relative px-6 pt-10 text-center md:py-14 md:ps-12 md:text-start">
-          <Image src="/ilm24x7-logo.jpeg" alt="Ilm24x7 logo" width={56} height={56} className="mx-auto rounded-2xl md:mx-0" />
-          <h2 className="mt-4 font-display text-3xl md:text-4xl">{t.title}</h2>
-          <p className="mt-2 text-cream/85">{t.text}</p>
-          <ul className="mt-5 inline-flex flex-col gap-2 text-start text-sm">
+        <div className="relative z-20 px-6 pt-10 text-center md:py-14 md:ps-12 md:text-start">
+          <h2 className="font-display text-3xl text-balance md:text-5xl">{t.title}</h2>
+          <p className="mt-2 text-lg text-cream">{t.text}</p>
+          <ul className="mt-5 inline-flex flex-col gap-2 text-start">
             {t.perks.map((p) => (
               <li key={p} className="flex items-center gap-2.5">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-gold/20 text-gold">
-                  <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
-                    <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-mint text-green-deep">
+                  <Icon path={mdiCheck} className="size-4" />
                 </span>
                 {p}
               </li>
             ))}
           </ul>
-          <div className="mt-7 flex justify-center md:justify-start">
+          <div className="mt-6 flex justify-center md:justify-start">
             <StoreButton href={PLAY_STORE_URL} label={t.play} />
           </div>
         </div>
 
         {/* The app rising out of the card's bottom edge */}
-        <div dir="ltr" className="relative mt-8 h-[300px] md:mt-0 md:h-auto">
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-3/4 w-3/4 rounded-full bg-gold/20 blur-3xl" />
-          <div className="absolute top-14 left-1/2 w-[170px] translate-x-[5%] rotate-[8deg] md:top-20 md:w-[200px]">
-            <AndroidPhone src="/screens/03-ask.webp" alt="" sizes="200px" front={false} />
+        <div dir="ltr" className="relative mt-8 mb-1 h-[300px] overflow-y-clip md:mt-0 md:h-auto">
+          <div className="absolute top-12 left-1/2 w-[170px] translate-x-[8%] rotate-6 md:top-16 md:w-[205px]">
+            <div className="fan" style={{ "--fan": "-45%", "--fan-turn": "-8deg" } as React.CSSProperties}>
+              <AndroidPhone src="/screens/03-ask.webp" alt="" sizes="205px" front={false} />
+            </div>
           </div>
-          <div className="absolute top-6 left-1/2 w-[200px] -translate-x-[85%] -rotate-[4deg] md:top-12 md:w-[235px]">
-            <AndroidPhone src="/screens/01-home.webp" alt="Ilm24x7 home screen" sizes="(min-width: 768px) 235px, 200px" />
+          <div className="absolute top-4 left-1/2 w-[195px] -translate-x-[82%] -rotate-3 md:top-10 md:w-[240px]">
+            <AndroidPhone src="/screens/01-home.webp" alt="Ilm24x7 home screen" sizes="(min-width: 768px) 240px, 195px" />
           </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 z-10">
+          <NearSkyline className="text-ink" />
+          <LitWindows />
         </div>
       </div>
     </section>
@@ -150,18 +168,19 @@ export function DownloadSection({ lang }: { lang: Lang }) {
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const t = dicts[lang].nav;
+  const link = "transition-colors hover:text-green-deep";
   return (
-    <footer className="bg-ink text-cream/85">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm sm:flex-row">
+    <footer className="text-ink">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-sm sm:flex-row">
         <div className="flex items-center gap-2">
-          <Image src="/ilm24x7-logo.jpeg" alt="" width={24} height={24} className="rounded" />
-          <span className="font-display text-cream">Ilm24x7</span>
+          <Image src="/ilm24x7-logo.jpeg" alt="" width={28} height={28} className="rounded-lg" />
+          <span className="font-display text-base">Ilm24x7</span>
         </div>
-        <div className="flex gap-5">
-          <Link href={localHref(lang, "/features")} className="hover:text-cream">{t.features}</Link>
-          <Link href={localHref(lang, "/about")} className="hover:text-cream">{t.about}</Link>
-          <a href="#download" className="hover:text-cream">{t.download}</a>
-          <Link href={localHref(lang, "/privacy")} className="hover:text-cream">{t.privacy}</Link>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+          <Link href={localHref(lang, "/features")} className={link}>{t.features}</Link>
+          <Link href={localHref(lang, "/about")} className={link}>{t.about}</Link>
+          <a href="#download" className={link}>{t.download}</a>
+          <Link href={localHref(lang, "/privacy")} className={link}>{t.privacy}</Link>
         </div>
         <p dir="ltr">© {new Date().getFullYear()} Ilm24x7</p>
       </div>
